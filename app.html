@@ -6236,9 +6236,6 @@
                         const advancedToolsGrid = document.getElementById('advancedToolsGrid');
                         if (advancedToolsGrid) advancedToolsGrid.style.display = 'none';
 
-                        if (TRAC_ENV === 'production') {
-                            document.querySelectorAll('.nav-item-blockchain').forEach(el => el.style.display = 'none');
-                        }
 
                         // Escapes a value for safe interpolation into innerHTML template
                         // literals (text nodes and double-quoted HTML attributes). Only
