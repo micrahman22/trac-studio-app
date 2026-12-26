@@ -8548,6 +8548,63 @@
         `;
     }
 
+    // Mouse click-and-drag scrolling for every .conveyor-belt-container
+    // (Your Uploaded Works, events, Blockchain's Your Artworks). Mouse only:
+    // touch swipe and trackpad scrolling are native and left untouched. A
+    // drag only starts after 5px of movement, so plain clicks on card
+    // buttons still work; a click that ends a drag is swallowed so it
+    // doesn't also fire a button.
+    (function () {
+        let belt = null, startX = 0, startScroll = 0, dragged = false, swallowClick = false;
+
+        document.addEventListener('mousedown', function (e) {
+            if (e.button !== 0) return;
+            const el = e.target.closest('.conveyor-belt-container');
+            if (!el || el.scrollWidth <= el.clientWidth) return;
+            belt = el;
+            startX = e.clientX;
+            startScroll = el.scrollLeft;
+            dragged = false;
+        });
+
+        document.addEventListener('mousemove', function (e) {
+            if (!belt) return;
+            const dx = e.clientX - startX;
+            if (!dragged) {
+                if (Math.abs(dx) < 5) return;
+                dragged = true;
+                belt.style.cursor = 'grabbing';
+                belt.style.userSelect = 'none';
+            }
+            belt.scrollLeft = startScroll - dx;
+            e.preventDefault();
+        });
+
+        document.addEventListener('mouseup', function () {
+            if (!belt) return;
+            if (dragged) {
+                belt.style.cursor = '';
+                belt.style.userSelect = '';
+                swallowClick = true;
+                setTimeout(function () { swallowClick = false; }, 0);
+            }
+            belt = null;
+            dragged = false;
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!swallowClick) return;
+            swallowClick = false;
+            e.preventDefault();
+            e.stopPropagation();
+        }, true);
+
+        // Stops the browser's native image drag from hijacking the gesture.
+        document.addEventListener('dragstart', function (e) {
+            if (e.target.closest && e.target.closest('.conveyor-belt-container')) e.preventDefault();
+        });
+    })();
+
                         async function toggleArtworkVisibility(artworkId) {
                             try {
                                 const { data: { user } } = await supabaseClient.auth.getUser();
